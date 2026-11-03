@@ -71,6 +71,45 @@ class OsStockLine(models.Model):
         for line in self:
             line.ordem_servico = line.move_id.ordem_servico
 
+    @api.model
+    def create(self, vals):
+        res = super(OsStockLine, self).create(vals)
+        try:
+            if res.move_id and res.move_id.raw_material_production_id and res.qty_done:
+                production = res.move_id.raw_material_production_id
+                move = res.move_id
+                # Atualiza quantidade consumida do movimento imediatamente
+                if move.state not in ['done', 'cancel']:
+                    total_done = sum(move.move_line_ids.mapped('qty_done'))
+                    move.write({'quantity_done': total_done})
+                    if total_done >= move.product_uom_qty or move.state in ['confirmed', 'assigned']:
+                        try:
+                            move._action_done()
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        return res
+
+    def write(self, vals):
+        res = super(OsStockLine, self).write(vals)
+        try:
+            for line in self:
+                if line.move_id and line.move_id.raw_material_production_id and 'qty_done' in vals:
+                    production = line.move_id.raw_material_production_id
+                    move = line.move_id
+                    if move.state not in ['done', 'cancel']:
+                        total_done = sum(move.move_line_ids.mapped('qty_done'))
+                        move.write({'quantity_done': total_done})
+                        if total_done > 0:
+                            try:
+                                move._action_done()
+                            except Exception:
+                                pass
+        except Exception:
+            pass
+        return res
+
 
 class OsIncoterm(models.Model):
     _inherit = 'account.incoterms'
