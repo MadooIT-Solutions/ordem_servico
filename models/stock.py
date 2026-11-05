@@ -23,7 +23,7 @@ class OsStock(models.Model):
     _inherit = "stock.move"
 
     ordem_servico = fields.Many2many('ordem.servico', 'stock_move_rel_os', 'os_id', 'id')
-    dimensoes=fields.Char(string='Dimensões', store=True)
+    dimensoes = fields.Char(string='Dimensões', store=True)
     estoque = fields.Char(string='Estoque', store=True)
     certificado = fields.Boolean(related='product_id.certificado')
     funcionarios = fields.Many2many('hr.employee', 'stock_move_func_lines', 'move_id', 'move_id_line',
@@ -51,13 +51,90 @@ class OsStock(models.Model):
         """Método vazio necessário para campos computados editáveis"""
         pass
 
+    def _action_assign(self):
+        res = super(OsStock, self)._action_assign()
+        try:
+            for move in self:
+                if move.raw_material_production_id and move.state not in ['done', 'cancel']:
+                    prod = move.raw_material_production_id
+                    if prod.state == 'done':
+                        continue
+                    if prod.ordem_servico and prod.ordem_servico.state == 'concluida':
+                        continue
+        except Exception:
+            pass
+        return res
+
+    def write(self, vals):
+        res = super(OsStock, self).write(vals)
+        try:
+            if 'quantity_done' in vals:
+                for move in self:
+                    if move.raw_material_production_id and move.state not in ['done', 'cancel']:
+                        prod = move.raw_material_production_id
+                        if prod.state == 'done':
+                            continue
+                        if prod.ordem_servico and prod.ordem_servico.state == 'concluida':
+                            continue
+                        try:
+                            prod.action_assign()
+                        except Exception:
+                            pass
+                        try:
+                            move._action_assign()
+                        except Exception:
+                            try:
+                                move.action_assign()
+                            except Exception:
+                                pass
+        except Exception:
+            pass
+        return res
+
+    def _action_assign(self):
+        res = super(OsStock, self)._action_assign()
+        try:
+            for move in self:
+                if move.raw_material_production_id and move.raw_material_production_id.state not in ['done', 'cancel']:
+                    if move.raw_material_production_id.ordem_servico and move.raw_material_production_id.ordem_servico.state == 'concluida':
+                        continue
+        except Exception:
+            pass
+        return res
+
+    def write(self, vals):
+        res = super(OsStock, self).write(vals)
+        try:
+            if 'quantity_done' in vals or 'state' in vals:
+                for move in self:
+                    if move.raw_material_production_id and move.state not in ['done', 'cancel']:
+                        prod = move.raw_material_production_id
+                        if prod.state == 'done':
+                            continue
+                        if prod.ordem_servico and prod.ordem_servico.state == 'concluida':
+                            continue
+                        try:
+                            move._action_assign()
+                        except Exception:
+                            try:
+                                move.action_assign()
+                            except Exception:
+                                pass
+                        try:
+                            prod.action_assign()
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        return res
+
 class OsStockLine(models.Model):
     _inherit = "stock.move.line"
     ordem_servico = fields.Many2many(
         'ordem.servico',
-        'stock_move_line_os_rel',  # Nome diferente para evitar conflito
-        'move_line_id',  # Referência ao move.line
-        'os_id',  # Referência à ordem de serviço
+        'stock_move_line_os_rel',
+        'move_line_id',
+        'os_id',
         string='Ordem de Serviço',
         compute='_compute_ordem_servico',
         store=True
@@ -71,22 +148,68 @@ class OsStockLine(models.Model):
         for line in self:
             line.ordem_servico = line.move_id.ordem_servico
 
+    def _update_production_consumption(self):
+        for line in self:
+            move = line.move_id
+            if not move or not move.raw_material_production_id:
+                continue
+            production = move.raw_material_production_id
+            if production.state == 'done':
+                continue
+            if production.ordem_servico and production.ordem_servico.state == 'concluida':
+                continue
+            if move.state in ['done', 'cancel']:
+                continue
+            try:
+                move_lines = move.move_line_ids
+                total_done = sum(move_lines.mapped('qty_done'))
+                if total_done <= 0:
+                    continue
+                try:
+                    move.write({'quantity_done': total_done})
+                except Exception:
+                    pass
+                try:
+                    move.picked = True
+                except Exception:
+                    pass
+                try:
+                    production.action_assign()
+                except Exception:
+                    pass
+                try:
+                    move._action_assign()
+                except Exception:
+                    try:
+                        move.action_assign()
+                    except Exception:
+                        pass
+                try:
+                    move._do_unreserve()
+                except Exception:
+                    pass
+                try:
+                    move._action_done()
+                except Exception:
+                    try:
+                        move.with_context({'mrp_to_done': True, 'force_consumption': True})._action_done()
+                    except Exception:
+                        pass
+                try:
+                    production.flush()
+                except Exception:
+                    pass
+            except Exception:
+                pass
+            except Exception:
+                pass
+
     @api.model
     def create(self, vals):
         res = super(OsStockLine, self).create(vals)
         try:
-            if res.move_id and res.move_id.raw_material_production_id and res.qty_done:
-                production = res.move_id.raw_material_production_id
-                move = res.move_id
-                # Atualiza quantidade consumida do movimento imediatamente
-                if move.state not in ['done', 'cancel']:
-                    total_done = sum(move.move_line_ids.mapped('qty_done'))
-                    move.write({'quantity_done': total_done})
-                    if total_done >= move.product_uom_qty or move.state in ['confirmed', 'assigned']:
-                        try:
-                            move._action_done()
-                        except Exception:
-                            pass
+            if res.qty_done:
+                res._update_production_consumption()
         except Exception:
             pass
         return res
@@ -94,18 +217,32 @@ class OsStockLine(models.Model):
     def write(self, vals):
         res = super(OsStockLine, self).write(vals)
         try:
-            for line in self:
-                if line.move_id and line.move_id.raw_material_production_id and 'qty_done' in vals:
-                    production = line.move_id.raw_material_production_id
-                    move = line.move_id
-                    if move.state not in ['done', 'cancel']:
-                        total_done = sum(move.move_line_ids.mapped('qty_done'))
-                        move.write({'quantity_done': total_done})
-                        if total_done > 0:
-                            try:
-                                move._action_done()
-                            except Exception:
-                                pass
+            if 'qty_done' in vals:
+                self._update_production_consumption()
+        except Exception:
+            pass
+        return res
+
+    def unlink(self):
+        moves = self.mapped('move_id')
+        res = super(OsStockLine, self).unlink()
+        try:
+            productions = moves.mapped('raw_material_production_id').filtered(lambda p: p.exists() and p.state not in ['done', 'cancel'])
+            for production in productions:
+                try:
+                    production.action_assign()
+                except Exception:
+                    pass
+            for move in moves:
+                if move.exists() and move.raw_material_production_id and move.state not in ['done', 'cancel']:
+                    move_lines = move.move_line_ids
+                    total_done = sum(move_lines.mapped('qty_done'))
+                    if total_done > 0:
+                        try:
+                            move.write({'quantity_done': total_done, 'picked': True})
+                            move._action_done()
+                        except Exception:
+                            pass
         except Exception:
             pass
         return res

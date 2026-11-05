@@ -292,7 +292,7 @@
 
                         <page string="Desenhos Técnicos" name="desenhos_tecnicos">
                             <group string="Desenhos e Arquivos Técnicos">
-                                <field name="desenhos" widget="technical_drawing_viewer"/>
+                                <field name="desenhos" widget="many2many_binary"/>
                             </group>
                         </page>
 
