@@ -296,10 +296,10 @@
                             </group>
                         </page>
 
-                        <page string="Fotos" name="Fotos">
-                            <field name="fotos" widget="many2many_binary"/>
+<!--                        <page string="Fotos" name="Fotos">-->
+<!--                            <field name="fotos" widget="many2many_binary"/>-->
 
-                        </page>
+<!--                        </page>-->
 
                         <page string="Compras" name="Pedidos">
 
