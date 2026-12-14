@@ -191,7 +191,7 @@
                         <group>
                             <field name="tipo_os"/>
                             <field name="cliente_id" readonly="1" force_save="1"/>
-<!--                            <field name="responsavel" string="Responsável Técnico" widget="many2many_tags"/>-->
+                            <!--                            <field name="responsavel" string="Responsável Técnico" widget="many2many_tags"/>-->
                             <field name="data_base"/>
                             <field name="data_entrega"/>
                             <field name="entrega_efetiva"/>
@@ -243,28 +243,31 @@
                             </field>
                         </page>
                         <page string="Lista de Materiais" name="lista">
+                            <group string="Lista de Materiais"/>
+                            <field name="lista_produtos" widget="section_and_note_one2many" mode="tree" nolabel="1">
+                                <tree string="Lista de Materiais" editable="bottom">
+                                    <field name="qtd"/>
+                                    <field name="produto"/>
+                                    <field name="dimensoes"/>
+                                    <field name="estoque"/>
+                                </tree>
+                            </field>
 
-                                <field name="lista_produtos" widget="section_and_note_one2many" mode="tree" nolabel="1">
-                                    <tree string="Lista de Materiais" editable="bottom">
-                                        <field name="qtd"/>
-                                        <field name="produto"/>
-                                        <field name="dimensoes"/>
-                                        <field name="estoque"/>
-                                    </tree>
-                                </field>
+                            <group string="Consumidos"/>
+                            <field name="consumidos" widget="section_and_note_one2many" mode="tree" nolabel="1">
 
-                                <field name="consumidos" widget="section_and_note_one2many" mode="tree" nolabel="1">
+                                <tree string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
+                                    <field name="produto_con"/>
+                                    <field name="qtd_con"/>
+                                    <field name="qtd_consumido"/>
+                                    <field name="dim_con"/>
+                                    <field name="est_con"/>
+                                    <field name="produto_cli" string="Produto Produzido"/>
 
-                                    <tree string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
-                                        <field name="produto_con"/>
-                                        <field name="qtd_con"/>
-                                        <field name="qtd_consumido"/>
-                                        <field name="dim_con"/>
-                                        <field name="est_con"/>
-                                        <field name="produto_cli" string="Produto Produzido"/>
 
-                                    </tree>
-                                </field>
+                                </tree>
+                            </field>
+
                         </page>
                         <page string="Apontamento" name="Apontamento">
                             <field name="apontamento" widget="section_and_note_one2many" mode="tree">
@@ -276,12 +279,12 @@
                                     <field name="cem_porcento"/>
                                     <field name="check_in"/>
                                     <field name="check_out"/>
-                                    <field name="valor_hora" widget="monetary" options="{'currency': %(base.BRL)d}" groups="ordem_servico.ordem_admin"/>
+                                    <field name="valor_hora" widget="monetary" options="{'currency': 6}" groups="ordem_servico.ordem_admin"/>
                                     <field name="normal_total" widget="float_time" sum="Total Normal"/>
                                     <field name="extra_total" widget="float_time" sum="Total Extra"/>
                                     <field name="soma_total" string="Total de Horas" widget="float_time" sum="Total de Horas"/>
                                     <!--                                    <field name="valor_total" string="Valor Total" widget="monetary"-->
-                                    <!-- options="{'currency': %(base.BRL)d}" sum="Valor Total"-->
+                                    <!-- options="{'currency': 6}" sum="Valor Total"-->
                                     <!-- groups="ordem_servico.ordem_admin"/>-->
                                 </tree>
                             </field>
@@ -300,9 +303,9 @@
 
                         <page string="Compras" name="Pedidos">
 
-
+                            <group name="pedidos_compra" string="Pedidos de Compra">
                                 <field name="pedidos_compra" mode="tree" widget="many2many" nolabel="1">
-                                    <tree string="Pedidos de Compra" default_order="qty_received asc">
+                                    <tree default_order="qty_received asc">
                                         <field name="order_id" string="Pedido"/>
                                         <field name="partner_id" string="Fornecedor"/>
                                         <field name="product_id"/>
@@ -312,9 +315,10 @@
                                         <field name="product_uom_category_id" invisible="True"/>
                                         <field name="price_unit" groups="ordem_servico.ordem_admin"/>
                                         <field name="price_total" sum="Total" groups="ordem_servico.ordem_admin"/>
-                                        <field name="state" />
+                                        <field name="state"/>
                                     </tree>
                                 </field>
+                            </group>
 
 
 
@@ -399,26 +403,26 @@
 
 
                             </group>
+                            <group string="Relatórios de Inspeções"/>
+                            <field name="inspecoes" widget="section_and_note_one2many" mode="tree" nolabel="1" context="{'default_ordem_servico':[(4,active_id)]}">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="tipo"/>
+                                    <field name="produto_desenho"/>
+                                    <field name="producao"/>
 
-                                <field name="inspecoes" widget="section_and_note_one2many" mode="tree" nolabel="1" context="{'default_ordem_servico':[(4,active_id)]}">
-                                    <tree string="Relatórios de Inspeções">
-                                        <field name="name"/>
-                                        <field name="tipo"/>
-                                        <field name="produto_desenho"/>
-                                        <field name="producao"/>
-
-                                    </tree>
-                                </field>
+                                </tree>
+                            </field>
 
                         </page>
                         <page string="ISO 9001" name="iso">
-                            <group string="Não Conformidades">
-                                <field name="nao_conform" string="Não Conformidades" widget="section_and_note_one2many" nolabel="1" mode="tree" context="{'default_ordem_servico':[(4,active_id)]}">
-                                    <tree>
+                            <group string="Não Conformidades"/>
+                            <field name="nao_conform" string="Não Conformidades" widget="section_and_note_one2many" nolabel="1" mode="tree" context="{'default_ordem_servico':[(4,active_id)]}">
+                                <tree>
 
-                                    </tree>
-                                </field>
-                            </group>
+                                </tree>
+                            </field>
+
                         </page>
 
 
