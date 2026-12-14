@@ -14,7 +14,7 @@
                     <t t-set="address">
                         <div t-field="doc.partner_id" t-options="{'widget': 'contact', 'fields': ['address', 'name'], 'no_marker': True}"/>
                         <p t-if="doc.partner_id.vat">
-                            <t t-out="doc.company_id.account_fiscal_country_id.vat_label or 'Tax ID'"/>:
+                            <t t-out="doc.company_id.account_fiscal_country_id.vat_label or 'CPF/CNPJ'"/>:
                             <span t-field="doc.partner_id.vat"/>
                         </p>
                     </t>
@@ -23,15 +23,15 @@
                         <t t-set="information_block">
                             <strong>
                                 <t t-if="doc.partner_shipping_id == doc.partner_invoice_id">
-                                    Invoicing and Shipping Address:
+                                    Endereço de Faturamento e Entrega:
                                 </t>
                                 <t t-else="">
-                                    Invoicing Address:
+                                    Endereço de Faturamento:
                                 </t>
                             </strong>
                             <div t-field="doc.partner_invoice_id" t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone'], 'no_marker': True, 'phone_icons': True}"/>
                             <t t-if="doc.partner_shipping_id != doc.partner_invoice_id">
-                                <strong>Shipping Address:</strong>
+                                <strong>Endereço de Entrega:</strong>
                                 <div t-field="doc.partner_shipping_id" t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone'], 'no_marker': True, 'phone_icons': True}"/>
                             </t>
                         </t>
@@ -40,29 +40,36 @@
                     <div class="page">
                         <div class="oe_structure"/>
 
-                        <h2 class="mt-4">
-                            <span t-if="env.context.get('proforma', False) or is_pro_forma">Pro-Forma Invoice # </span>
-                            <span t-elif="doc.state in ['draft','sent']">Quotation # </span>
-                            <span t-else="">Order # </span>
-                            <span t-field="doc.name"/>
-                        </h2>
-
-                        <div class="row mt-4 mb-4" id="informations">
-                            <div t-if="doc.client_order_ref" class="col-auto col-3 mw-100 mb-2" name="informations_reference">
-                                <strong>Your Reference:</strong>
+                        <h5 class="mt16">
+                            <t t-if="not (env.context.get('proforma', False) or is_pro_forma)">
+                                <span t-if="doc.state not in ['draft','sent']">Pedido de Venda - </span>
+                                <span t-if="doc.state in ['draft','sent']">Cotação - </span>
+                            </t>
+                            <t t-if="env.context.get('proforma', False) or is_pro_forma">
+                                <span>Fatura Pro-Forma nº </span>
+                            </t>
+                            <strong><span t-field="doc.name"/></strong>
+                        </h5>
+                        <div class="oe_structure"/>
+                        <div class="row mt32 mb32" id="informations">
+                            <div t-if="doc.client_order_ref" class="col-auto col-3 mw-100 mb-2">
+                                <strong>Sua Referência:</strong>
                                 <p class="m-0" t-field="doc.client_order_ref"/>
                             </div>
-                            <div t-if="doc.date_order" class="col-auto col-3 mw-100 mb-2" name="informations_date">
-                                <strong t-if="doc.state in ['draft', 'sent']">Quotation Date:</strong>
-                                <strong t-else="">Order Date:</strong>
+                            <div t-if="doc.date_order and doc.state not in ['draft','sent']" class="col-auto col-3 mw-100 mb-2">
+                                <strong>Data do Pedido:</strong>
+                                <p class="m-0" t-field="doc.date_order"/>
+                            </div>
+                            <div t-if="doc.date_order and doc.state in ['draft','sent']" class="col-auto col-3 mw-100 mb-2">
+                                <strong>Data da Cotação:</strong>
                                 <p class="m-0" t-field="doc.date_order" t-options="{'widget': 'date'}"/>
                             </div>
                             <div t-if="doc.validity_date and doc.state in ['draft', 'sent']" class="col-auto col-3 mw-100 mb-2" name="expiration_date">
-                                <strong>Expiration:</strong>
+                                <strong>Validade:</strong>
                                 <p class="m-0" t-field="doc.validity_date"/>
                             </div>
                             <div t-if="doc.user_id.name" class="col-auto col-3 mw-100 mb-2">
-                                <strong>Salesperson:</strong>
+                                <strong>Vendedor:</strong>
                                 <p class="m-0" t-field="doc.user_id"/>
                             </div>
                         </div>
@@ -71,19 +78,20 @@
                         <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
                         <t t-set="display_discount" t-value="any(l.discount for l in lines_to_report)"/>
 
-                        <table class="table table-sm o_main_table table-borderless mt-4">
+                        <table class="table table-sm o_main_table mt-4">
+                            <!-- In case we want to repeat the header, remove "display: table-row-group" -->
                             <thead style="display: table-row-group">
                                 <tr>
-                                    <th name="th_description" class="text-start">Description</th>
-                                    <th name="th_quantity" class="text-end">Quantity</th>
-                                    <th name="th_priceunit" class="text-end">Unit Price</th>
-                                    <th name="th_discount" t-if="display_discount" class="text-end">
-                                        <span>Disc.%</span>
+                                    <th name="th_description" class="text-start">Descrição</th>
+                                    <th name="th_quantity" class="text-end">Quantidade</th>
+                                    <th name="th_priceunit" class="text-end">Preço Unitário</th>
+                                    <th name="th_discount" t-if="display_discount" class="text-end" groups="product.group_discount_per_so_line">
+                                        <span>Desc.%</span>
                                     </th>
-                                    <th name="th_taxes" class="text-end">Taxes</th>
+                                    <th name="th_taxes" class="text-end">Impostos</th>
                                     <th name="th_subtotal" class="text-end">
-                                        <span groups="account.group_show_line_subtotals_tax_excluded">Amount</span>
-                                        <span groups="account.group_show_line_subtotals_tax_included">Total Price</span>
+                                        <span groups="account.group_show_line_subtotals_tax_excluded">Valor</span>
+                                        <span groups="account.group_show_line_subtotals_tax_included">Preço Total</span>
                                     </th>
                                 </tr>
                             </thead>
@@ -154,7 +162,7 @@
 
                         <div t-if="doc.signature" class="mt-4 ml64 mr4" name="signature">
                             <div class="offset-8">
-                                <strong>Signature</strong>
+                                <strong>Assinatura</strong>
                             </div>
                             <div class="offset-8">
                                 <img t-att-src="image_data_uri(doc.signature)" style="max-height: 4cm; max-width: 8cm;"/>
@@ -170,12 +178,87 @@
                                 <span t-field="doc.payment_term_id.note"/>
                             </p>
                             <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)" id="fiscal_position_remark">
-                                <strong>Fiscal Position Remark:</strong>
+                                <strong>Observação da Posição Fiscal:</strong>
                                 <span t-field="doc.fiscal_position_id.sudo().note"/>
                             </p>
                         </div>
                     </div>
                 </t>
+            </xpath>
+
+        </template>
+
+        <!-- Cópia da impressão OS compatível com l10n_br_sale, disponível no menu de impressão -->
+        <record id="action_report_saleorder_os_completo" model="ir.actions.report">
+            <field name="name">Cotação/Pedido/Completo</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ordem_servico.report_saleorder_os_completo</field>
+            <field name="report_file">ordem_servico.report_saleorder_os_completo</field>
+            <field name="print_report_name">(object.state in ('draft', 'sent') and 'Cotação - %s' % (object.name)) or 'Pedido - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="report_saleorder_os_completo">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="ordem_servico.report_saleorder_document_os_completo" t-lang="doc.partner_id.lang"/>
+                </t>
+            </t>
+        </template>
+
+        <template id="report_saleorder_document_os_completo"
+                  inherit_id="sale.report_saleorder_document"
+                  primary="True"
+                  priority="101">
+
+            <!-- Mantém toda a estrutura da Cotação/Pedido; altera apenas a totalização para impostos fiscais BR -->
+            <xpath expr="//div[@name='so_total_summary']" position="replace">
+                <div class="clearfix" name="so_total_summary">
+                    <div id="total" class="row" name="total">
+                        <div t-attf-class="#{'col-6' if report_type != 'html' else 'col-sm-7 col-md-6'} ms-auto">
+                            <t t-set="fiscal_totals" t-value="doc._get_report_fiscal_totals_os()"/>
+                            <table class="table table-sm table-borderless">
+                                <tr t-if="doc.amount_freight_value and not fiscal_totals">
+                                    <td name="td_amount_freight_label"><strong>Frete</strong></td>
+                                    <td name="td_amount_freight_value" class="text-end">
+                                        <span t-field="doc.amount_freight_value"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="doc.amount_insurance_value and not fiscal_totals">
+                                    <td name="td_amount_insurance_label"><strong>Seguro</strong></td>
+                                    <td name="td_amount_insurance_value" class="text-end">
+                                        <span t-field="doc.amount_insurance_value"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="doc.amount_other_value and not fiscal_totals">
+                                    <td name="td_amount_costs_label"><strong>Outros Custos</strong></td>
+                                    <td name="td_amount_other_value" class="text-end">
+                                        <span t-field="doc.amount_other_value"/>
+                                    </td>
+                                </tr>
+                                <!-- Totalização fiscal BR (percentual junto ao label) -->
+                                <t t-if="fiscal_totals">
+                                    <tr t-foreach="fiscal_totals.get('rows', [])" t-as="row"
+                                        t-att-class="'border-black o_total fw-bold' if row[2] else 'border-black o_subtotal'">
+                                        <td name="td_fiscal_total_label">
+                                            <strong t-if="row[2]" t-esc="row[0]"/>
+                                            <span t-else="" t-esc="row[0]"/>
+                                        </td>
+                                        <td name="td_fiscal_total_amount" class="text-end">
+                                            <span t-esc="row[1]" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <t t-set="tax_totals" t-value="doc.tax_totals"/>
+                                    <t t-call="account.document_tax_totals"/>
+                                </t>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </xpath>
 
         </template>
