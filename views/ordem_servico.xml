@@ -243,7 +243,7 @@
                             </field>
                         </page>
                         <page string="Lista de Materiais" name="lista">
-                            <group string="Lista Geral">
+
                                 <field name="lista_produtos" widget="section_and_note_one2many" mode="tree" nolabel="1">
                                     <tree string="Lista de Materiais" editable="bottom">
                                         <field name="qtd"/>
@@ -252,8 +252,7 @@
                                         <field name="estoque"/>
                                     </tree>
                                 </field>
-                            </group>
-                            <group string="Consumidos">
+
                                 <field name="consumidos" widget="section_and_note_one2many" mode="tree" nolabel="1">
 
                                     <tree string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
@@ -264,10 +263,8 @@
                                         <field name="est_con"/>
                                         <field name="produto_cli" string="Produto Produzido"/>
 
-
                                     </tree>
                                 </field>
-                            </group>
                         </page>
                         <page string="Apontamento" name="Apontamento">
                             <field name="apontamento" widget="section_and_note_one2many" mode="tree">
@@ -303,9 +300,9 @@
 
                         <page string="Compras" name="Pedidos">
 
-                            <group name="pedidos_compra" string="Pedidos de Compra">
+
                                 <field name="pedidos_compra" mode="tree" widget="many2many" nolabel="1">
-                                    <tree default_order="qty_received asc">
+                                    <tree string="Pedidos de Compra" default_order="qty_received asc">
                                         <field name="order_id" string="Pedido"/>
                                         <field name="partner_id" string="Fornecedor"/>
                                         <field name="product_id"/>
@@ -318,7 +315,6 @@
                                         <field name="state" />
                                     </tree>
                                 </field>
-                            </group>
 
 
 
@@ -403,9 +399,9 @@
 
 
                             </group>
-                            <group string="Relatórios de Inspeções">
+
                                 <field name="inspecoes" widget="section_and_note_one2many" mode="tree" nolabel="1" context="{'default_ordem_servico':[(4,active_id)]}">
-                                    <tree>
+                                    <tree string="Relatórios de Inspeções">
                                         <field name="name"/>
                                         <field name="tipo"/>
                                         <field name="produto_desenho"/>
@@ -413,7 +409,7 @@
 
                                     </tree>
                                 </field>
-                            </group>
+
                         </page>
                         <page string="ISO 9001" name="iso">
                             <group string="Não Conformidades">
