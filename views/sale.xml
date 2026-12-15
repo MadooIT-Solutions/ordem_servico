@@ -31,10 +31,11 @@
                             'create': True,
                             'delete': True
                         }"
-                        attrs="{'readonly': [('state', 'in', ['sale', 'done'])], 'required': [('state', 'in', ['sale', 'done'])]}"/>
+                        readonly="state in ['sale', 'done']"
+                        required="state in ['sale', 'done']"/>
                     <field name="tag_ids" position="move"/>
                 </xpath>
-              
+               
                 <xpath expr="//field[@name='payment_term_id']" position="after">
                     <xpath expr="//field[@name='client_order_ref']" position="move"/>
                 </xpath>
@@ -45,17 +46,17 @@
 
                 <xpath expr="//field[@name='fiscal_position_id']" position="attributes">
                     <attribute name="required">True</attribute>
-                    <attribute name="attrs">{'readonly': [('state', 'in', ['sale', 'done'])]}</attribute>
+                    <attribute name="readonly">state in ['sale', 'done']</attribute>
                 </xpath>
 
                 <xpath expr="//field[@name='payment_term_id']" position="attributes">
                     <attribute name="required">True</attribute>
-                    <attribute name="attrs">{'readonly': [('state', 'in', ['sale', 'done'])]}</attribute>
+                    <attribute name="readonly">state in ['sale', 'done']</attribute>
                 </xpath>
 
                 <xpath expr="//field[@name='incoterm']" position="attributes">
                     <attribute name="required">True</attribute>
-                    <attribute name="attrs">{'readonly': [('state', 'in', ['sale', 'done'])]}</attribute>
+                    <attribute name="readonly">state in ['sale', 'done']</attribute>
                 </xpath>
 
                 <xpath expr="//field[@name='payment_term_id']" position="after">
@@ -79,15 +80,16 @@
                 </xpath>
                 
                 <xpath expr="//form//field[@name='client_order_ref']" position="attributes">
-                    <attribute name="attrs">{'readonly': [('state', 'in', ['sale', 'done'])], 'required': [('state', 'in', ['sale', 'done'])]}</attribute>
+                    <attribute name="readonly">state in ['sale', 'done']</attribute>
+                    <attribute name="required">state in ['sale', 'done']</attribute>
                 </xpath>
 
-                <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="before">
+                <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="before">
                     <field name="mo_line" optional="show"/>
                     <field name="mp_line" optional="show"/>
                 </xpath>
 
-                <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom']" position="attributes">
+                <xpath expr="//field[@name='order_line']/list/field[@name='product_uom']" position="attributes">
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
                 </xpath>
 
@@ -112,25 +114,25 @@
         </record>
 
         <record id="sale_order_os_search" model="ir.ui.view">
-       <field name="name">Filtro Sale OS</field>
-       <field name="inherit_id" ref="sale.view_sales_order_filter" />
-       <field name="model">sale.order</field>
-       <field name="arch" type="xml">
-           <xpath expr="//search/group" position="inside">
-               <filter string="Ordem de Serviço" name="ordem_servico" domain="[]" context="{'group_by':'ordem_servico', 'default_order':'ordem_servico'}" />
-           </xpath>
-           <xpath expr="//search/field[@name='name']" position="after">
-               <field name="ordem_servico"/>
-               <filter string="Ordem de Serviço" name="ordem_servico" domain="[('ordem_servico', '!=', False)]" context="{'order': 'ordem_servico desc'}"/>
-           </xpath>
-       </field>
-    </record>
-        
+        <field name="name">Filtro Sale OS</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter" />
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <xpath expr="//search/group" position="inside">
+                <filter string="Ordem de Serviço" name="ordem_servico" domain="[]" context="{'group_by':'ordem_servico', 'default_order':'ordem_servico'}" />
+            </xpath>
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="ordem_servico"/>
+                <filter string="Ordem de Serviço" name="ordem_servico" domain="[('ordem_servico', '!=', False)]" context="{'order': 'ordem_servico desc'}"/>
+            </xpath>
+        </field>
+     </record>
+         
         <record id="custom_ir_attachment_tree_view" model="ir.ui.view">
             <field name="name">ir.attachment.custom.tree</field>
             <field name="model">ir.attachment</field>
             <field name="arch" type="xml">
-                <tree string="Anexos">
+                <list string="Anexos">
                     <field name="name"/>
                     <field name="file_size"/>
                     <header>
@@ -141,7 +143,7 @@
                                 class="oe_highlight" 
                                 confirm="Deseja realmente excluir este arquivo?"/>
                     </header>
-                </tree>
+                </list>
             </field>
         </record>
 

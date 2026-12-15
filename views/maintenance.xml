@@ -61,8 +61,6 @@
             </xpath>
 
 
-
-
         </field>
     </record>
 
@@ -77,7 +75,7 @@
 
              <xpath expr="//field[@name='maintenance_team_id']" position="after">
                 <field name="show_res_partner" invisible="1"/>
-                <field name="res_partner" attrs="{'invisible': [('show_res_partner', '=', False)]}"/>
+                <field name="res_partner" invisible="not show_res_partner"/>
              </xpath>
         </field>
     </record>

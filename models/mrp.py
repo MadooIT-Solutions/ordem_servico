@@ -9,36 +9,36 @@ class OsMrp(models.Model):
 
     terceiros = fields.Selection([('nenhum','Nenhum'),('laser','Laser'),('dobra','Dobra'),('pintura','Pintura'),('tratamento','Tratamento Químico')],string='Andamento', default='nenhum',store=True, copy=True, required=False)
 
-    @api.model
-    def create(self, vals):
+    @api.model_create_multi
+    def create(self, vals_list):
         """ Sobrescreve o create para copiar ordem_servico do sale.order quando criado via MTO """
-        # Chama o create original primeiro
-        record = super(OsMrp, self).create(vals)
-
-        # Se a produção tem origem de uma venda (MTO)
-        if record.origin:
-            # Busca o sale.order pela origem
-            sale_orders = self.env['sale.order'].search([
-                ('name', '=', record.origin)
-            ])
-
-            # Alternativa: busca pelo procurement group
-            if not sale_orders and record.procurement_group_id:
+        records = super().create(vals_list)
+        
+        for record in records:
+            # Se a produção tem origem de uma venda (MTO)
+            if record.origin:
+                # Busca o sale.order pela origem
                 sale_orders = self.env['sale.order'].search([
-                    ('procurement_group_id', '=', record.procurement_group_id.id)
+                    ('name', '=', record.origin)
                 ])
 
-            # Copia a ordem_servico do sale.order para a produção
-            if sale_orders and sale_orders.ordem_servico:
-                # Pega a primeira ordem de serviço do sale.order
-                ordem_servico_id = sale_orders.ordem_servico[0].id
-                record.ordem_servico = ordem_servico_id
+                # Alternativa: busca pelo procurement group
+                if not sale_orders and record.procurement_group_id:
+                    sale_orders = self.env['sale.order'].search([
+                        ('procurement_group_id', '=', record.procurement_group_id.id)
+                    ])
 
-                # Log para debug
-                _logger.info(
-                    f"Ordem de serviço {ordem_servico_id} copiada da venda {sale_orders.name} para produção {record.name}")
+                # Copia a ordem_servico do sale.order para a produção
+                if sale_orders and sale_orders.ordem_servico:
+                    # Pega a primeira ordem de serviço do sale.order
+                    ordem_servico_id = sale_orders.ordem_servico[0].id
+                    record.ordem_servico = ordem_servico_id
 
-        return record
+                    # Log para debug
+                    _logger.info(
+                        f"Ordem de serviço {ordem_servico_id} copiada da venda {sale_orders.name} para produção {record.name}")
+
+        return records
 
     def _create_backorder(self):
         backorders = super()._create_backorder()
@@ -72,6 +72,7 @@ class OsMrp(models.Model):
                 if os_ids:
                     picking.write({'ordem_servico': [(6, 0, os_ids)]})
         return res
+
     @api.model
     def _get_move_raw_values(self, product_id, product_uom_qty, product_uom, operation_id=False, bom_line=False):
         vals = super(OsMrp, self)._get_move_raw_values(product_id, product_uom_qty, product_uom, operation_id=False, bom_line=False)
@@ -80,11 +81,10 @@ class OsMrp(models.Model):
 
         return vals
 
-    def name_get(self):
-        result = []
+    @api.depends('product_id.name')
+    def _compute_display_name(self):
         for rec in self:
-            result.append((rec.id, '%s'%(rec.product_id.name)))
-        return result
+            rec.display_name = rec.product_id.name
 
 class OsMrpBomLine(models.Model):
     _inherit = "mrp.bom.line"

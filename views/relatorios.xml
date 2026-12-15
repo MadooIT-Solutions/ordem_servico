@@ -17,7 +17,7 @@
         <field name="name">ordem_servico_relatorios_tree</field>
         <field name="model">os.relatorios</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="tipo"/>
                 <field name="ordem_servico"/>
@@ -54,14 +54,14 @@
                         </group>
                     </group>
 					<notebook>
-					<page string="Medidas" name="medidas">
-                        <field name="medidas" widget="section_and_note_one2many" mode="tree,kanban" attrs="{'required':[('tipo','=','Dimensional')]}" nolabel="1">
-                            <tree editable="top">
+                    <page string="Medidas" name="medidas">
+                        <field name="medidas" widget="section_and_note_one2many" mode="list,kanban" required="tipo == 'Dimensional'" nolabel="1">
+                            <list editable="top">
                                 <field name="posicao" />
                                 <field name="medida_sol" string="Medida Solicitada" />
                                 <field name="medida_real" string="Medida Real" />
                                 <field name="medida_total" string="Desvio Total"/>
-                            </tree>
+                            </list>
                         </field>
                     </page>
                     </notebook>

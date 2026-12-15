@@ -40,9 +40,9 @@
         <field name="name">ordem_servico_certificados_tree</field>
         <field name="model">os.certificados</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
 
-            </tree>
+            </list>
 
         </field>
      </record>

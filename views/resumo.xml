@@ -23,7 +23,7 @@
                     </group>
                 
                 <field name="linha_ids">
-                    <tree editable="bottom" >
+                    <list editable="bottom">
                         <field name="currency_id" invisible="1"/>
                         <field name="os_id"/>
                         <field name="cliente"/>
@@ -47,7 +47,7 @@
     <field name="name">os.resumo.linha.tree</field>
     <field name="model">os.resumo.linha</field>
     <field name="arch" type="xml">
-        <tree>
+        <list>
                         <field name="currency_id" invisible="1"/>
                         <field name="os_id"/>
                         <field name="cliente"/>

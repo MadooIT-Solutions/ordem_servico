@@ -1,9 +1,12 @@
-from odoo import models
+from odoo import models, api
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    def name_get(self):
+    @api.depends_context('show_only_contact_name')
+    def _compute_display_name(self):
         if self._context.get('show_only_contact_name'):
-            return [(partner.id, partner.name) for partner in self]
-        return super(ResPartner, self).name_get()
+            for partner in self:
+                partner.display_name = partner.name
+        else:
+            super()._compute_display_name()

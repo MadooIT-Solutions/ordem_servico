@@ -28,7 +28,7 @@
             <field name="name">os.movimentacoes.tree</field>
             <field name="model">stock.move.line</field>
             <field name="arch" type="xml">
-                <tree string="Entradas e Saídas">
+                <list string="Entradas e Saídas">
                     <field name="ordem_servico" widget="many2many_tags"/>
                     <field name="origin" string="Pedido"/>
                     <field name="fornecedor"/>
@@ -39,13 +39,11 @@
                     <field name="qty_done"/>
                     <field name="state" widget='badge' decoration-success="state == 'done'" decoration-info="state not in ('done', 'cancel')"/>
                     <field name="date"/>
-                </tree>
+                </list>
             </field>
         </record>
 
 
 
-
-
-    </data>
+</data>
 </odoo>

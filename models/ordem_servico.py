@@ -9,7 +9,6 @@ class OrdemServico(models.Model):
     _description = "Ordem de Servico"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _rec_name = 'name'
-    _defaults = {'user_id': lambda self, cr, uid, ctx=None: uid}
 
     name = fields.Char('Número', index=True, required=True, readonly=True, tracking=True,
                        translate=True, default=lambda self: _('New'))
@@ -43,7 +42,7 @@ class OrdemServico(models.Model):
     pedido_venda = fields.Many2one('sale.order', string='Pedidos de Venda', store=True, copy=True)
     posicao = fields.Many2one('account.fiscal.position', string='Posição Fiscal', compute='_compute_posicao', store=True)
     pedido_venda_original = fields.Many2many('sale.order', 'os_rel_sale_original', 'os_id', 'sale_order_id',
-                                    string='Pedido de Venda Original', store=True, copy=True)
+                                     string='Pedido de Venda Original', store=True, copy=True)
     produtos = fields.One2many('mrp.production', 'ordem_servico', string='Produtos', store=True, copy=True, domain="[('state', '!=', 'cancel')]")
     produtos_ids = fields.Many2many(
         comodel_name="mrp.production",
@@ -120,7 +119,7 @@ class OrdemServico(models.Model):
 
     apontapend = fields.Selection([('Faltando', 'Faltando'), ('Parcial', 'Parcial'), ('Concluido', 'Concluido')], string='Apontamentos', compute='_apontapend')
     comprapend = fields.Selection([('Faltando', 'Faltando'), ('Parcial', 'Parcial'), ('Concluido', 'Concluido')],string='Compras', compute='_comprapend')
-    certpend = fields.Selection([('Faltando', 'Faltando'), ('Parcial', 'Parcial'), ('Concluido', 'Concluido')],string='Certificados') # , compute='_certpend'
+    certpend = fields.Selection([('Faltando', 'Faltando'), ('Parcial', 'Parcial'), ('Concluido', 'Concluido')],string='Certificados')
     desenhopend = fields.Selection([('Faltando', 'Faltando'), ('Parcial', 'Parcial'), ('Concluido', 'Concluido')],string='Desenhos', compute='_desenhopend')
     insppend =fields.Selection([('Faltando', 'Faltando'), ('Parcial', 'Parcial'), ('Concluido', 'Concluido')],string='Inspeções', compute='_insppend')
 
@@ -130,8 +129,6 @@ class OrdemServico(models.Model):
             rec.produtos_ids = rec.produtos
 
     def abrir_os(self):
-
-
         self.write({'state': 'aberta'})
         self.write({'status_fat': 'nao'})
         self.message_post(body=_("Ordem de Serviço Aberta"))
@@ -143,14 +140,10 @@ class OrdemServico(models.Model):
 
         return {}
 
-
     def parcial_os(self):
-
-        # self.env['os.fechamento'].browse(self.id).write({'state': 'parcial'})
         return {
             'name': "Entrega Parcial",
             'type': 'ir.actions.act_window',
-            'view_type': 'form',
             'view_mode': 'form',
             'res_model': 'os.parcial.wizard',
             'view_id': self.env.ref('ordem_servico.parcial_wizard_view').id,
@@ -158,7 +151,6 @@ class OrdemServico(models.Model):
         }
 
     def concluida_os(self):
-
         emp = self.pedido_venda.company_id
 
         if self.status_fat == 'nao':
@@ -238,7 +230,6 @@ class OrdemServico(models.Model):
 
 
     def _lista_produtos(self):
-
         if self.lista_produtos:
             self.lista_produtos = [(5)]
         for rec in self.produtos:
@@ -274,82 +265,51 @@ class OrdemServico(models.Model):
                                 'produto_cli': produtocli
                             }))
         self.consumidos = consumidos_list
-    # def _consumidos(self):
-    #     if self.produtos:
-    #         for rec in self.produtos:
-    #             if rec.state != 'cancel' and rec.state!='draft':
-    #                 lista_id = rec.move_raw_ids
-    #
-    #                 if lista_id:
-    #                     for x in lista_id:
-    #                         if x.quantity_done > 0:
-    #                             produto = x.product_id.id
-    #                             qtd = x.product_uom_qty
-    #                             qtddone = x.quantity_done
-    #                             dimensoes = x.dimensoes
-    #                             estoque = x.estoque
-    #                             valor = x.product_id.standard_price * x.quantity_done
-    #                             produtocli = rec.product_id.id
-    #
-    #                             self.consumidos = [(0,0,{'produto_con': produto,'qtd_con': qtd, 'qtd_consumido': qtddone,'dim_con': dimensoes, 'est_con': estoque, 'valor_con': valor,'produto_cli':produtocli})]
-    #                         else:
-    #                             self.consumidos = [(1, 0, [])]
-    #             else:
-    #                 self.consumidos = [(1, 0, [])]
-    #     else:
-    #         self.consumidos = [(6, 0, [])]
-
 
     @api.onchange('tipo_os')
     def compute_tipo_os(self):
         if self.tipo_os == 'manutencao':
             self.empresa = 1
             self.cliente_id = 1
-            self.write({'empresa': 1})
-            self.write({'cliente_id': 1})
 
         if self.tipo_os == 'rafael':
             self.empresa = 1
             self.cliente_id = 2764
-            self.write({'empresa': 1})
-            self.write({'cliente_id': 2764})
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                # Determinar qual sequência usar baseado no tipo_os
+                sequence_code = False
+                if vals.get('tipo_os') in ['normal', 'repeticao']:
+                    sequence_code = 'ordem.seq'
+                elif vals.get('tipo_os') == 'manutencao':
+                    sequence_code = 'ordem.manu'
+                elif vals.get('tipo_os') == 'rafael':
+                    sequence_code = 'ordem.rafa'
 
-            # Determinar qual sequência usar baseado no tipo_os
-            sequence_code = False
-            if vals.get('tipo_os') in ['normal', 'repeticao']:
-                sequence_code = 'ordem.seq'
-            elif vals.get('tipo_os') == 'manutencao':
-                sequence_code = 'ordem.manu'
-            elif vals.get('tipo_os') == 'rafael':
-                sequence_code = 'ordem.rafa'
-
-            if sequence_code:
-                # Usar a sequência específica da empresa
-                sequence = self.env['ir.sequence'].with_company(self.company_id)
-                vals['name'] = sequence.next_by_code(sequence_code) or _('New')
+                if sequence_code:
+                    # Usar a sequência específica da empresa
+                    sequence = self.env['ir.sequence'].with_company(self.company_id)
+                    vals['name'] = sequence.next_by_code(sequence_code) or _('New')
 
         # Criar o registro
-        result = super(OrdemServico, self).create(vals)
+        records = super(OrdemServico, self).create(vals_list)
 
         # Criar o fechamento (ajuste conforme seu modelo real)
-        val = {'os_ids': result.id}
-        self.env['os.fechamento'].create(val)
+        for record in records:
+            val = {'os_ids': record.id}
+            self.env['os.fechamento'].create(val)
 
-        return result
+        return records
 
-
-    def name_get(self):
-        res = []
+    @api.depends('name')
+    def _compute_display_name(self):
         for record in self:
-            res.append((record.id, record.name))
-        return res
+            record.display_name = record.name
 
-    
-    @api.onchange('pedido_venda')
+    @api.depends('pedido_venda')
     def _compute_cliente(self):
         for record in self:
             if record.pedido_venda:
@@ -357,13 +317,13 @@ class OrdemServico(models.Model):
             else:
                 record.cliente_id = False
 
-    @api.onchange('pedido_venda')
+    @api.depends('pedido_venda')
     def _compute_empresa(self):
         for record in self:
             empresas = record.pedido_venda.mapped('company_id')
             record.empresa = empresas[0] if empresas else False
 
-    @api.onchange('pedido_venda')
+    @api.depends('pedido_venda')
     def _compute_posicao(self):
         for record in self:
             posicoes = record.pedido_venda.mapped('fiscal_position_id')
@@ -490,21 +450,18 @@ class OsInspecoes(models.TransientModel):
             if rec.tipo == 'Dimensional' and not rec.medidas.ids:
                 raise ValidationError(_("Informe uma medida para salvar!"))
 
-    @api.model
-    def create(self, vals):
-
-        if vals.get('name', _('New')) == _('New'):
-
-            sequence = self.env['ir.sequence'].with_company(self.company_id)
-            vals['name'] = sequence.next_by_code('insp_os.seq') or _('New')
-        result = super(OsInspecoes, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                sequence = self.env['ir.sequence'].with_company(self.company_id)
+                vals['name'] = sequence.next_by_code('insp_os.seq') or _('New')
+        result = super(OsInspecoes, self).create(vals_list)
 
         return result
 
 
     def print_insp(self):
-        # inspecoes = self.env['os.inspecoes'].search_read([])
-
         data = {
             'form': self.read()[0],
         }
@@ -529,7 +486,6 @@ class OsInspecoesLinhas(models.Model):
                     'medida_total': (self.medida_sol - self.medida_real) * (-1)
 
                 })
-
 
 
 class OsNfs(models.Model):

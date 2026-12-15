@@ -251,11 +251,10 @@ class OsStockLine(models.Model):
 class OsIncoterm(models.Model):
     _inherit = 'account.incoterms'
 
-    def name_get(self):
-        result = []
+    @api.depends('code', 'name')
+    def _compute_display_name(self):
         for rec in self:
-            result.append((rec.id, '%s - %s' % (rec.code, rec.name)))
-        return result
+            rec.display_name = '%s - %s' % (rec.code, rec.name)
 
 
 class OSPicking(models.Model):

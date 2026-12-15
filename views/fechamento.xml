@@ -4,7 +4,6 @@
     <data>
 
 
-
         <record model="ir.ui.view" id="os_fechamento_graph_view">
             <field name="name">os.fechamento.graph</field>
             <field name="model">os.fechamento</field>
@@ -44,7 +43,7 @@
                     <field name="data_base" type="col" interval="month"/>
                     <field name="data_entrega" type="col" interval="month"/>
                     <field name="entrega_efetiva" type="col" interval="month"/>
-<!--                    <field name="mp_prevista" widget="monetary" type="measure"/>-->
+                    <!--                    <field name="mp_prevista" widget="monetary" type="measure"/>-->
                     <field name="mp_real" widget="monetary" type="measure"/>
                     <field name="mo_prevista" widget="monetary" type="measure"/>
                     <field name="mo_real" widget="monetary" type="measure"/>
@@ -128,7 +127,7 @@
             <field name="model">os.fechamento</field>
             <field name="arch" type="xml">
 
-                <tree decoration-danger="resultado &lt;= -1" decoration-success="resultado &gt;= 1"
+                <list decoration-danger="resultado &lt;= -1" decoration-success="resultado &gt;= 1"
                       default_order="os_ids desc" edit="false" create="false">
                     <header>
                         <button name="updt" string="Atualizar" class="btn-primary" invisible="0" type="object"/>
@@ -158,7 +157,7 @@
                     <field name="resultado" sum="Resultado" widget="monetary" optional="show"/>
                     <field name="resultado_percen"/>
                     <field name="state"/>
-                </tree>
+                </list>
 
             </field>
         </record>
@@ -258,10 +257,10 @@
                         </group>
                         <notebook>
                             <page name="Consumidos" string="Produtos Consumidos">
-                                <field name="consumidos" widget="section_and_note_one2many" mode="tree,kanban"
+                                <field name="consumidos" widget="section_and_note_one2many" mode="list,kanban"
                                        nolabel="1">
 
-                                    <tree string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
+                                    <list string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
 
                                         <field name="qtd_con"/>
                                         <field name="qtd_consumido"/>
@@ -271,14 +270,14 @@
                                         <field name="produto_cli" string="Produto Produzido"/>
                                         <field name="valor_con" sum="Total"/>
 
-                                    </tree>
+                                    </list>
                                 </field>
                             </page>
                              <page name="Comprados" string="Comprados">
-                                <field name="comprados" widget="section_and_note_one2many" mode="tree,kanban"
+                                <field name="comprados" widget="section_and_note_one2many" mode="list,kanban"
                                        nolabel="1">
 
-                                <tree default_order="qty_received asc" >
+                                <list default_order="qty_received asc" >
                                             <field name="order_id" string="Pedido"/>
                                             <field name="partner_id" string="Fornecedor"/>
                                             <field name="product_id"/>
@@ -289,7 +288,7 @@
                                             <field name="price_unit" groups="ordem_servico.ordem_admin"/>
                                             <field name="valor_os" sum="Total" groups="ordem_servico.ordem_admin"/>
 
-                                    </tree>
+                                    </list>
                                 </field>
                             </page>
                         </notebook>

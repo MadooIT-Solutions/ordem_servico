@@ -47,7 +47,7 @@
             </xpath>
             <field name="payment_mode_id" position="after">
                 <field name="payment_mode_id_name" invisible="1"/>
-                <field name="chave_pix" attrs="{'invisible': ['|',('payment_mode_id_name', '!=', 'PIX'), ('partner_id', '=', False), ('chave_pix', '!=', False)]}"/>
+                <field name="chave_pix" invisible="payment_mode_id_name != 'PIX' or not partner_id or chave_pix"/>
             </field>
         </field>
     </record>

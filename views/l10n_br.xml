@@ -11,11 +11,11 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page name="Taxas" string="Taxas">
-                    <field name="meses" string="Meses" widget="section_and_note_one2many" mode="tree,kanban" nolabel="1">
-                        <tree string="Taxas" editable="bottom">
+                    <field name="meses" string="Meses" widget="section_and_note_one2many" mode="list,kanban" nolabel="1">
+                        <list string="Taxas" editable="bottom">
                             <field name="mes"/>
                             <field name="percentual"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

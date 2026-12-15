@@ -128,7 +128,7 @@
         <field name="model">os.fechamento</field>
         <field name="arch" type="xml">
 
-               <tree decoration-danger="resultado &lt;= -1" decoration-success="resultado &gt;= 1" default_order="os_ids desc" edit="false" create="false">
+               <list decoration-danger="resultado &lt;= -1" decoration-success="resultado &gt;= 1" default_order="os_ids desc" edit="false" create="false">
                         <header>
                             <button name="updt" string="Atualizar" class="btn-primary" invisible="0" type="object"/>
                         </header>
@@ -155,7 +155,7 @@
                         <field name="resultado" sum="Resultado" widget="monetary" optional="show"/>
                         <field name="resultado_percen"/>
                         <field name="state"/>
-                </tree>
+                </list>
 
         </field>
         </record>

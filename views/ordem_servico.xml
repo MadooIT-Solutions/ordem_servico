@@ -36,7 +36,7 @@
         <field name="name">ordem.servico.tree</field>
         <field name="model">ordem.servico</field>
         <field name="arch" type="xml">
-            <tree default_order="name desc" decoration-info="state == 'aberta'" decoration-danger="data_entrega &lt; current_date, state != 'concluida'" decoration-success="state == 'concluida'">
+            <list default_order="name desc" decoration-info="state == 'aberta'" decoration-danger="data_entrega &lt; current_date, state != 'concluida'" decoration-success="state == 'concluida'">
 
                 <field name="name" string="Número da OS" readonly="1" decoration-bf="1"/>
                 <field name="cliente_id" string="Cliente" readonly="1" decoration-bf="1"/>
@@ -48,7 +48,7 @@
                 <field name="status_fat" string="Faturamento"/>
                 <field name="company_id" invisible="1"/>
 
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -173,11 +173,11 @@
 
             <form>
                 <header>
-                    <button name="abrir_os" type="object" states="draft" string="Abrir OS" class="oe_highlight"/>
-                    <button name="parcial_os" type="object" states="aberta" string="Entregar Parcialmente" class="oe_highlight"/>
-                    <button name="concluida_os" type="object" states="aberta,parcial" string="Encerrar OS" class="oe_highlight"/>
-                    <button name="provisoria_os" type="object" states="cancel,aberta,parcial,concluida" string="Voltar para Provisória" class="oe_highlight"/>
-                    <button name="cancelar_os" states="parcial,aberta,concluida" string="Cancelar" type="object"/>
+                    <button name="abrir_os" type="object" string="Abrir OS" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="parcial_os" type="object" string="Entregar Parcialmente" class="oe_highlight" invisible="state != 'aberta'"/>
+                    <button name="concluida_os" type="object" string="Encerrar OS" class="oe_highlight" invisible="state not in ['aberta', 'parcial']"/>
+                    <button name="provisoria_os" type="object" string="Voltar para Provisória" class="oe_highlight" invisible="state not in ['cancel', 'aberta', 'parcial', 'concluida']"/>
+                    <button name="cancelar_os" string="Cancelar" type="object" invisible="state not in ['parcial', 'aberta', 'concluida']"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,aberta,parcial,concluida" readonly="1"/>
                 </header>
                 <sheet>
@@ -198,8 +198,8 @@
                             <field name="empresa" string="Empresa" readonly="1" force_save="1"/>
                         </group>
                         <group>
-                            <field name="pedido_venda_original" widget="many2many_tags" attrs="{'required':[('tipo_os','=','repeticao')], 'invisible':[('tipo_os','!=','repeticao')]}"/>
-                            <field name="pedido_venda" attrs="{'required':[('tipo_os','=','normal')],'required':[('tipo_os','=','repeticao')]}"/>
+                            <field name="pedido_venda_original" widget="many2many_tags" required="tipo_os == 'repeticao'" invisible="tipo_os != 'repeticao'"/>
+                            <field name="pedido_venda" required="tipo_os in ['normal', 'repeticao']"/>
                             <field name="status_fat"/>
 
                             <field name="user_id" string="Elaborado Por"/>
@@ -231,32 +231,32 @@
                         </page>
                         <page string="Produtos" name="produtos">
                             <field name="produtos" domain="[('state','!=','cancel')]">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="product_id" string="Produto" readonly="1"/>
                                     <field name="qty_producing" string="Prontos"/>
                                     <field name="product_qty" string="Quantidade" readonly="1"/>
                                     <field name="date_planned_start" readonly="1" optional="show" widget="remaining_days"/>
-                                    <field name="date_deadline" widget="remaining_days" attrs="{'invisible': [('state', 'in', ['done', 'cancel'])]}" optional="hide"/>
+                                    <field name="date_deadline" widget="remaining_days" invisible="state in ['done', 'cancel']" optional="hide"/>
                                     <field name="state" optional="show" widget="badge"/>
 
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Lista de Materiais" name="lista">
                             <group string="Lista de Materiais"/>
-                            <field name="lista_produtos" widget="section_and_note_one2many" mode="tree" nolabel="1">
-                                <tree string="Lista de Materiais" editable="bottom">
+                            <field name="lista_produtos" widget="section_and_note_one2many" mode="list" nolabel="1">
+                                <list string="Lista de Materiais" editable="bottom">
                                     <field name="qtd"/>
                                     <field name="produto"/>
                                     <field name="dimensoes"/>
                                     <field name="estoque"/>
-                                </tree>
+                                </list>
                             </field>
 
                             <group string="Consumidos"/>
-                            <field name="consumidos" widget="section_and_note_one2many" mode="tree" nolabel="1">
+                            <field name="consumidos" widget="section_and_note_one2many" mode="list" nolabel="1">
 
-                                <tree string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
+                                <list string="Consumidos" editable="bottom" context="{'group_by':'produto_cli'}">
                                     <field name="produto_con"/>
                                     <field name="qtd_con"/>
                                     <field name="qtd_consumido"/>
@@ -265,13 +265,13 @@
                                     <field name="produto_cli" string="Produto Produzido"/>
 
 
-                                </tree>
+                                </list>
                             </field>
 
                         </page>
                         <page string="Apontamento" name="Apontamento">
-                            <field name="apontamento" widget="section_and_note_one2many" mode="tree">
-                                <tree string="Employee attendances" editable="bottom" default_order="employee_id">
+                            <field name="apontamento" widget="section_and_note_one2many" mode="list">
+                                <list string="Employee attendances" editable="bottom" default_order="employee_id">
                                     <field name="currency_id" invisible="1"/>
                                     <field name="employee_id"/>
                                     <field name="retrabalho"/>
@@ -286,7 +286,7 @@
                                     <!--                                    <field name="valor_total" string="Valor Total" widget="monetary"-->
                                     <!-- options="{'currency': 6}" sum="Valor Total"-->
                                     <!-- groups="ordem_servico.ordem_admin"/>-->
-                                </tree>
+                                </list>
                             </field>
                         </page>
 
@@ -296,16 +296,16 @@
                             </group>
                         </page>
 
-<!--                        <page string="Fotos" name="Fotos">-->
-<!--                            <field name="fotos" widget="many2many_binary"/>-->
+<!--                        <page string="Fotos" name="Fotos">
+                            <field name="fotos" widget="many2many_binary"/>
 
-<!--                        </page>-->
+                        </page>-->
 
                         <page string="Compras" name="Pedidos">
 
                             <group name="pedidos_compra" string="Pedidos de Compra">
-                                <field name="pedidos_compra" mode="tree" widget="many2many" nolabel="1">
-                                    <tree default_order="qty_received asc">
+                                <field name="pedidos_compra" mode="list" widget="many2many" nolabel="1">
+                                    <list default_order="qty_received asc">
                                         <field name="order_id" string="Pedido"/>
                                         <field name="partner_id" string="Fornecedor"/>
                                         <field name="product_id"/>
@@ -316,7 +316,7 @@
                                         <field name="price_unit" groups="ordem_servico.ordem_admin"/>
                                         <field name="price_total" sum="Total" groups="ordem_servico.ordem_admin"/>
                                         <field name="state"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
 
@@ -402,23 +402,23 @@
 
                             </group>
                             <group string="Relatórios de Inspeções"/>
-                            <field name="inspecoes" widget="section_and_note_one2many" mode="tree" nolabel="1" context="{'default_ordem_servico':[(4,active_id)]}">
-                                <tree>
+                            <field name="inspecoes" widget="section_and_note_one2many" mode="list" nolabel="1" context="{'default_ordem_servico':[(4,active_id)]}">
+                                <list>
                                     <field name="name"/>
                                     <field name="tipo"/>
                                     <field name="produto_desenho"/>
                                     <field name="producao"/>
 
-                                </tree>
+                                </list>
                             </field>
 
                         </page>
                         <page string="ISO 9001" name="iso">
                             <group string="Não Conformidades"/>
-                            <field name="nao_conform" string="Não Conformidades" widget="section_and_note_one2many" nolabel="1" mode="tree" context="{'default_ordem_servico':[(4,active_id)]}">
-                                <tree>
+                            <field name="nao_conform" string="Não Conformidades" widget="section_and_note_one2many" nolabel="1" mode="list" context="{'default_ordem_servico':[(4,active_id)]}">
+                                <list>
 
-                                </tree>
+                                </list>
                             </field>
 
                         </page>

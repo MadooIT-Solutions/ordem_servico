@@ -19,10 +19,10 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='order_line']/tree" position="attributes">
+            <xpath expr="//field[@name='order_line']/list" position="attributes">
                 <attribute name="limit">200</attribute>
             </xpath>
-            <xpath expr="//field[@name='order_line']/tree/field[@name='price_subtotal']" position="before">
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="before">
                 <field name="ordem_servico" string="OS" widget="many2many_tags"/>
             </xpath>
             <xpath expr="//form/sheet/group[group]" position="replace">
@@ -48,12 +48,12 @@
                     </group>
                     <group col="1">
                         <field name="user_id" domain="[('share', '=', False)]" widget="many2one_avatar_user" />
-                        <field name="date_order" attrs="{'invisible': [('state', 'in', ('purchase', 'done'))]}"/>
-                        <field name="date_approve" attrs="{'invisible': [('state', 'not in', ('purchase', 'done'))]}"/>
+                        <field name="date_order" invisible="state in ('purchase', 'done')"/>
+                        <field name="date_approve" invisible="state not in ('purchase', 'done')"/>
                         <field name="mail_reception_confirmed" invisible="1"/>
-                        <field name="date_planned" attrs="{'readonly': [('state', 'not in', ('draft', 'sent', 'to approve', 'purchase'))]}"/>
+                        <field name="date_planned" readonly="state not in ('draft', 'sent', 'to approve', 'purchase')"/>
                         <field name="mail_reminder_confirmed" invisible="1"/>
-                        <field name="reminder_date_before_receipt" attrs="{'invisible': [('receipt_reminder_email', '=', False)]}"/>
+                        <field name="reminder_date_before_receipt" invisible="not receipt_reminder_email"/>
                     </group>
                 </group>
             </xpath>
@@ -68,7 +68,7 @@
                 <field name="effective_date" invisible="1"/>
             </xpath>
             <!-- Alterar ordenação padrão -->
-            <xpath expr="//tree" position="attributes">
+            <xpath expr="//list" position="attributes">
                 <attribute name="default_order">qty_received asc</attribute>
             </xpath>
             <!-- Adicionar novas páginas -->
@@ -76,11 +76,11 @@
                 <page string="Total OS">
                     <group>
                         <button name="uposs" string="Atualizar" type="object" class="oe_link oe_edit_only fa fa-refresh"/>
-                        <field name="oss" widget="section_and_note_one2many" mode="tree,kanban" nolabel="1">
-                            <tree string="Total OS" editable="bottom">
+                        <field name="oss" widget="section_and_note_one2many" mode="list,kanban" nolabel="1">
+                            <list string="Total OS" editable="bottom">
                                 <field name="os" string="Ordem de Serviço"/>
                                 <field name="valor" sum="Total Geral"/>
-                            </tree>
+                            </list>
                         </field>
                     </group>
                 </page>
@@ -98,7 +98,7 @@
             <xpath expr="//field[@name='invoice_status']" position="after">
                 <field name="state"/>
             </xpath>
-            <xpath expr="//tree" position="inside">
+            <xpath expr="//list" position="inside">
                 <header>
                     <button name="action_approve_all_purchases" groups="purchase.group_purchase_manager" string="Aprovar" class="btn-primary" invisible="0" type="object"/>
                 </header>

@@ -1,14 +1,15 @@
-# Copyright 2022 Madureira Ind. e Com.
+# Copyright 2026 Madooit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 {
     'name': 'Ordem de Servico',
     'description': """
         Ordem de Serviço""",
-    'version': '16.0.1.0.10',
+    'version': '18.0.1.0.0',
     'license': 'AGPL-3',
-    'author': 'Madureira Ind. e Com.',
-    'website': 'www.madureira.ind.br',
+    'author': 'Madooit,Odoo Community Association (OCA)',
+    'website': 'https://github.com/OCA/l10n-brazil',
+    'maintainers': ['rodmad85'],
     'depends': [
         'hr_attendance',
         'hr',
@@ -68,8 +69,8 @@
         'report/sale.xml',
         'report/purchase.xml',
         'report/purchase_land.xml',
-		'views/res_company.xml',
-],
+        'views/res_company.xml',
+    ],
     'assets': {
         'web.assets_backend': [
             'ordem_servico/static/src/css/progress_bar_color.css',
@@ -83,6 +84,5 @@
     #"post_update_hook": "set_menu_sequence",
     "installable": True,
     'application': True,
-    'license': 'LGPL-3',
 
 }
